@@ -37,8 +37,12 @@ module:
     - path: "github.com/Australian-Imaging-Service/pipelines"
       disabled: false
       mounts:
-        - source: docs
-          target: "content/docs/facilities"
+        - source: docs/users
+          target: "content/docs/researchers/pipelines"
+        - source: docs/developers
+          target: "content/docs/Development/pipelines"
+        - source: docs/ict
+          target: "content/docs/Node Administration/pipelines"
 
 markup:
   tableOfContents:
