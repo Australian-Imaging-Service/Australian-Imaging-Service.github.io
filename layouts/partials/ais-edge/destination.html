@@ -1,0 +1,24 @@
+{{- $url := urls.Parse .Destination -}}
+{{- $href := .Destination -}}
+{{- $sitePath := "docs/deployment/ais-edge" -}}
+{{- $walkthroughURL := "https://australian-imaging-service.github.io/ais-edge/" -}}
+{{- if hasPrefix $href $walkthroughURL -}}
+  {{- $href = printf "%s/%s" (relURL (path.Join $sitePath "interactive")) (strings.TrimPrefix $walkthroughURL $href) -}}
+{{- else if and .Page.Params.ais_edge_source (not $url.Scheme) (not $url.Host) $url.Path (not (hasPrefix $url.Path "/")) -}}
+  {{- $source := path.Join (path.Dir .Page.Params.ais_edge_source) $url.Path -}}
+  {{- $href = printf "https://github.com/Australian-Imaging-Service/ais-edge/blob/main/%s" $source -}}
+  {{- if hasPrefix $source "docs/" -}}
+    {{- $relative := strings.TrimPrefix "docs/" $source -}}
+    {{- if eq (path.Ext $relative) ".md" -}}
+      {{- $route := partial "ais-edge/page-path.html" $relative -}}
+      {{- with .Page.Site.GetPage (path.Join "/" $sitePath $route) -}}
+        {{- $href = .RelPermalink -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $href = relURL (path.Join $sitePath $relative) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $url.RawQuery -}}{{- $href = printf "%s?%s" $href . -}}{{- end -}}
+  {{- with $url.EscapedFragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+{{- end -}}
+{{- return $href -}}

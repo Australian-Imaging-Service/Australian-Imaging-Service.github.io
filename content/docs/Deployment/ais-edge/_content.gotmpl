@@ -1,0 +1,33 @@
+{{- /* Turn the AIS Edge repository's plain Markdown into Hugo pages. */ -}}
+{{- if not (resources.Get "ais-edge/README.md") -}}
+  {{- errorf "AIS Edge docs are missing from the Hugo module mount" -}}
+{{- end -}}
+
+{{- if not (resources.Get "ais-edge/components/README.md") -}}
+  {{- .AddPage (dict "kind" "section" "path" "components" "title" "Components") -}}
+{{- end -}}
+{{- range resources.Match "ais-edge/**" -}}
+  {{- $source := strings.TrimPrefix "/ais-edge/" .Name -}}
+  {{- $route := partial "ais-edge/page-path.html" $source -}}
+  {{- $body := .Content -}}
+  {{- $title := humanize (strings.TrimSuffix ".md" (path.Base $source)) -}}
+  {{- with index (findRESubmatch `^# ([^\r\n]+)\r?\n` $body 1) 0 -}}
+    {{- $title = index . 1 -}}
+    {{- $body = strings.TrimPrefix (index . 0) $body -}}
+  {{- end -}}
+
+  {{- $kind := "page" -}}
+  {{- if and (eq (path.Base $source) "README.md") (ne $route "interactive-guide") -}}
+    {{- $kind = "section" -}}
+  {{- end -}}
+  {{- $page := dict
+    "kind" $kind
+    "path" $route
+    "title" $title
+    "content" (dict "mediaType" "text/markdown" "value" $body)
+    "params" (dict "ais_edge_source" (path.Join "docs" $source)) -}}
+  {{- if eq $source "README.md" -}}
+    {{- $page = merge $page (dict "title" "AIS Edge" "weight" 4 "description" "AIS Edge deployment and operations documentation") -}}
+  {{- end -}}
+  {{- $.AddPage $page -}}
+{{- end -}}

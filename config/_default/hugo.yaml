@@ -17,7 +17,7 @@ build:
 module:
   hugoVersion:
     extended: true
-    min: "0.114.0"
+    min: "0.151.0" # Required by transform.HTMLToMarkdown in include-html.
   imports:
     - path: "github.com/gohugoio/hugo-mod-bootstrap-scss/v5"
       disable: false
@@ -39,6 +39,16 @@ module:
       mounts:
         - source: docs
           target: "content/docs/facilities"
+    - path: "github.com/Australian-Imaging-Service/ais-edge"
+      ignoreConfig: true
+      ignoreImports: true
+      mounts:
+        - source: docs
+          target: "assets/ais-edge"
+          includeFiles: ["/*.md", "/**/*.md"]
+        - source: docs
+          target: "static/docs/deployment/ais-edge"
+          excludeFiles: ["/*.md", "/**/*.md"]
 
 markup:
   tableOfContents:

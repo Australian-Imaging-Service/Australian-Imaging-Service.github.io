@@ -1,0 +1,8 @@
+{{- /* Keep the interactive directory available for its standalone HTML index. */ -}}
+{{- $route := strings.TrimSuffix ".md" . -}}
+{{- if eq . "interactive/README.md" -}}
+  {{- $route = "interactive-guide" -}}
+{{- else if eq (path.Base .) "README.md" -}}
+  {{- $route = path.Dir . -}}
+{{- end -}}
+{{- return $route -}}
